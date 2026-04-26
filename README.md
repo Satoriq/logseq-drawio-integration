@@ -32,7 +32,7 @@ Diagram data is stored locally in your graph using Logseq's sandbox storage (`As
 <p align="center">
   <a href="https://www.youtube.com/watch?v=D-YhrRH6png">
     <img
-      src="https://raw.githubusercontent.com/satoriq/logseq-drawio-integration/main/github-assets/github-image.png"
+      src="https://raw.githubusercontent.com/satoriq/logseq-drawio-integration/main/assets/github-image.png"
       alt="Panes mode video showcase"
       width="100%"
     />
