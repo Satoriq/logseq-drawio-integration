@@ -1,0 +1,29 @@
+{
+  "name": "logseq-drawio-integration",
+  "version": "1.0.0",
+  "description": "Inline Draw.io diagram editor for Logseq DB. Create, edit, and preview diagrams directly in your graph.",
+  "main": "dist/index.js",
+  "author": "Andrii Ch",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Satoriq/logseq-drawio-integration"
+  },
+  "scripts": {
+    "dev": "webpack --mode=development --watch",
+    "build": "NODE_ENV=production webpack --mode=production"
+  },
+  "devDependencies": {
+    "@logseq/libs": "^0.3.2",
+    "ts-loader": "^9.5.0",
+    "typescript": "^5.2.2",
+    "webpack": "^5.88.0",
+    "webpack-cli": "^5.1.4"
+  },
+  "logseq": {
+    "id": "logseq-drawio-integration",
+    "title": "Logseq Draw.io Integration",
+    "icon": "./icon.svg",
+    "description": "Create and edit Draw.io diagrams inline. Floating editor window, SVG preview, auto-save."
+  }
+}
