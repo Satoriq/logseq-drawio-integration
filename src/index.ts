@@ -30,6 +30,12 @@ function normalizeDiagramId(diagramId?: string): string | null {
   return normalized && isValidDiagramId(normalized) ? normalized : null;
 }
 
+function normalizeBlockUuid(blockUuid?: string): string | null {
+  const normalized = blockUuid?.trim();
+  if (!normalized || normalized.length > 256) return null;
+  return /[\s<>"']/.test(normalized) ? null : normalized;
+}
+
 function drawioStorageKey(diagramId: string, extension: "drawio" | "svg"): string {
   if (!isValidDiagramId(diagramId)) {
     throw new Error("Invalid draw.io diagram id");
@@ -268,7 +274,7 @@ async function openDrawioEditor(slot: string, diagramId: string, blockUuid?: str
 
   // Floating toolbar — overlaid on top of iframe
   const toolbar = topDoc.createElement("div");
-  toolbar.style.cssText = "position:absolute;bottom:10px;right:10px;z-index:100000;display:flex;gap:4px;opacity:0.7;transition:opacity 0.15s;";
+  toolbar.style.cssText = "position:absolute;bottom:40px;right:10px;z-index:100000;display:flex;gap:4px;opacity:0.7;transition:opacity 0.15s;";
   toolbar.onmouseenter = () => { toolbar.style.opacity = "1"; };
   toolbar.onmouseleave = () => { toolbar.style.opacity = "0.7"; };
 
@@ -452,7 +458,7 @@ async function renderDrawioPreview(slot: string, diagramId: string, blockUuid?: 
     return;
   }
 
-  const safeBlockUuid = normalizeDiagramId(blockUuid) || "";
+  const safeBlockUuid = normalizeBlockUuid(blockUuid) || "";
   const diagramIdAttr = escapeHtmlAttribute(safeDiagramId);
   const blockUuidAttr = escapeHtmlAttribute(safeBlockUuid);
   const normalizedWidth = typeof width === "number" && Number.isFinite(width) && width > 0
@@ -529,17 +535,30 @@ function setup() {
       const slotEl = preview.closest("[id^='logseq-']") as HTMLElement;
       if (!slotEl) return;
 
-      const blockUuid = normalizeDiagramId(preview.dataset.blockUuid);
+      const blockUuid = normalizeBlockUuid(preview.dataset.blockUuid);
       openDrawioEditor(slotEl.id, diagramId, blockUuid || undefined);
     });
 
     // Save width after CSS resize
-    topDoc.addEventListener("mouseup", (e) => {
-      const preview = (e.target as HTMLElement).closest(".drawio-preview") as HTMLElement;
+    let activeResizePreview: { element: HTMLElement; startWidth: number } | null = null;
+
+    topDoc.addEventListener("mousedown", (e) => {
+      const preview = (e.target as HTMLElement).closest(".drawio-preview") as HTMLElement | null;
       if (!preview) return;
-      const blockUuid = normalizeDiagramId(preview.dataset.blockUuid);
+      activeResizePreview = { element: preview, startWidth: Math.round(preview.offsetWidth) };
+    });
+
+    topDoc.addEventListener("mouseup", () => {
+      const preview = activeResizePreview?.element;
+      const startWidth = activeResizePreview?.startWidth;
+      activeResizePreview = null;
+      if (!preview || !preview.isConnected) return;
+
+      const newWidth = Math.min(Math.round(preview.offsetWidth), MAX_PREVIEW_WIDTH);
+      if (!startWidth || newWidth === startWidth) return;
+
+      const blockUuid = normalizeBlockUuid(preview.dataset.blockUuid);
       if (!blockUuid) return;
-      const newWidth = Math.round(preview.offsetWidth);
       logseq.Editor.getBlock(blockUuid).then(block => {
         if (!block) return;
         const text = block.title || block.content || "";

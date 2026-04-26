@@ -27,9 +27,18 @@ Diagram data is stored locally in your graph using Logseq's sandbox storage (`As
 - **Backup:** Included when you back up or sync your graph
 - **Not visible** in Logseq's Assets panel — this is a Logseq API limitation
 
-## Demo
+## Video presentation (click on image)
 
-<!-- TODO: add video -->
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=D-YhrRH6png">
+    <img
+      src="https://raw.githubusercontent.com/satoriq/logseq-drawio-integration/main/github-assets/github-image.png"
+      alt="Panes mode video showcase"
+      width="100%"
+    />
+  </a>
+</p>
+
 
 ## Install
 
